@@ -3,70 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Note Pad - Fixed</title>
+    <title>Wai Yan's Note Pad Pro</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <style>
-        :root { --primary: #2c3e50; --accent: #3498db; --bg: #f0f2f5; --danger: #e74c3c; }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
-        
-        /* Login Overlay */
-        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        .login-box { background: white; padding: 30px; border-radius: 12px; text-align: center; width: 300px; }
-
-        /* Main App */
-        #mainApp { display: none; width: 100%; max-width: 600px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 10px; background: #fafafa; }
-        
-        input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
-        button { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: white; margin-top: 5px; }
-        .btn-blue { background: var(--accent); width: 100%; }
-        .btn-orange { background: #f39c12; display: none; width: 100%; }
-        .btn-logout { background: var(--danger); float: right; font-size: 12px; padding: 5px 10px; }
-
-        .note-card { background: white; border: 1px solid #eee; padding: 15px; margin-top: 15px; border-radius: 8px; position: relative; }
-        .badge { background: #e3f2fd; color: #1565c0; font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: bold; }
-        .actions { position: absolute; right: 10px; top: 10px; display: flex; gap: 15px; font-size: 18px; cursor: pointer; }
+        :root { --primary: #2c3e50; --accent: #3498db; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; margin-top: 50px; }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; background: var(--accent); transition: 0.3s; }
+        button:hover { opacity: 0.8; }
+        .hidden { display: none; }
+        #mainApp { display: none; width: 100%; max-width: 500px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .note-card { border-left: 5px solid var(--accent); background: #f9f9f9; padding: 15px; margin-top: 15px; border-radius: 4px; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .note-card h4 { margin: 0 0 5px 0; color: var(--primary); }
+        .note-card p { margin: 0; color: #555; font-size: 14px; line-height: 1.5; }
     </style>
 </head>
 <body>
 
-<div id="loginOverlay">
-    <div class="login-box">
-        <h3>🔐 Password</h3>
-        <input type="password" id="passInput">
-        <button class="btn-blue" id="loginBtn">Login</button>
-    </div>
+<div id="loginStep" class="card">
+    <h2 style="margin-bottom: 5px;">🔐 Login</h2>
+    <p style="font-size: 12px; color: #666; margin-bottom: 20px;">ဆက်သွားရန် အီးမေးလ်နှင့် Password ရိုက်ထည့်ပါ။</p>
+    <input type="email" id="email" placeholder="Email (ဥပမာ- htin8611@gmail.com)">
+    <input type="password" id="password" placeholder="Password">
+    <button id="loginBtn">OTP ကုဒ်တောင်းမည်</button>
+</div>
+
+<div id="otpStep" class="card hidden">
+    <h2>📧 OTP Verification</h2>
+    <p style="font-size: 13px; color: #666;">သင့်အီးမေးလ်ထဲသို့ ပို့ထားသော ကုဒ် ၆ လုံးကို ရိုက်ထည့်ပါ။</p>
+    <input type="text" id="otpInput" placeholder="6-digit OTP Code">
+    <button id="verifyBtn">Login ဝင်မည်</button>
 </div>
 
 <div id="mainApp">
-    <button class="btn-logout" id="logoutBtn">Logout</button>
-    <h2>📓 Note Pad Pro</h2>
-
-    <div class="section">
-        <h3>📂 Categories</h3>
-        <div style="display: flex; gap: 5px;">
-            <input type="text" id="catInput" placeholder="အမည်...">
-            <button class="btn-blue" id="addCatBtn" style="width: auto;">+</button>
-        </div>
-        <div id="categoryDisplay" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
+    <button onclick="location.reload()" style="background:#e74c3c; width:auto; float:right; padding:5px 12px; font-size: 12px;">Logout</button>
+    <h2 style="color: var(--primary); margin-top: 0;">📓 My Private Notes</h2>
+    <hr style="border:0; border-top: 1px solid #eee; margin: 15px 0;">
+    
+    <input type="text" id="noteTitle" placeholder="ခေါင်းစဉ်ရေးရန်...">
+    <textarea id="noteContent" rows="3" placeholder="မှတ်စုအကြောင်းအရာ ရေးရန်..."></textarea>
+    <button id="saveNoteBtn">သိမ်းဆည်းမည်</button>
+    
+    <div id="notesList" style="margin-top: 20px;">
+        <p style="text-align:center; color:gray;">မှတ်စုများ ရှာဖွေနေပါသည်...</p>
     </div>
-
-    <div class="section">
-        <h3>📝 New Note</h3>
-        <input type="hidden" id="editNoteId">
-        <input type="text" id="noteTitle" placeholder="ခေါင်းစဉ်...">
-        <select id="catSelect"></select>
-        <textarea id="noteContent" rows="3" placeholder="အကြောင်းအရာ..."></textarea>
-        <button id="addNoteBtn" class="btn-blue">သိမ်းမည်</button>
-        <button id="updateNoteBtn" class="btn-orange">ပြင်ဆင်ချက်သိမ်းမည်</button>
-    </div>
-
-    <div id="notesList"></div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, query, orderBy } 
-    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyCG2xhk2Vz1vSNWUNK7UCsMJmqYdFkP5Rg",
@@ -78,117 +65,101 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // --- Login Logic ---
-    const loginBtn = document.getElementById('loginBtn');
-    loginBtn.onclick = () => {
-        if(document.getElementById('passInput').value === "43212323") {
-            sessionStorage.setItem('isLogged', 'true');
-            checkAuth();
-        } else { alert("Wrong Password!"); }
+    emailjs.init("FBHqCH97KEWHezcP3"); 
+
+    let generatedOTP = "";
+    let userUID = "";
+
+    // Login Function
+    document.getElementById('loginBtn').onclick = async () => {
+        const userEmail = document.getElementById('email').value.trim();
+        const userPass = document.getElementById('password').value;
+
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, userEmail, userPass);
+            userUID = userCredential.user.uid;
+            
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            const templateParams = {
+                to_email: userEmail,       
+                otp_code: generatedOTP, 
+                check_time: new Date().toLocaleTimeString() 
+            };
+
+            await emailjs.send("service_5chtn0t", "template_e33ua79", templateParams);
+            
+            document.getElementById('loginStep').classList.add('hidden');
+            document.getElementById('otpStep').classList.remove('hidden');
+            alert("သင့် Email ထဲသို့ OTP ကုဒ် ပို့လိုက်ပါပြီ။");
+        } catch (error) { 
+            alert("အမှားရှိနေပါသည်: " + (error.message || "Login ဝင်၍မရပါ။")); 
+        }
     };
 
-    document.getElementById('logoutBtn').onclick = () => {
-        sessionStorage.removeItem('isLogged');
-        location.reload();
-    };
-
-    function checkAuth() {
-        if(sessionStorage.getItem('isLogged') === 'true') {
-            document.getElementById('loginOverlay').style.display = 'none';
+    // Verify OTP Function
+    document.getElementById('verifyBtn').onclick = () => {
+        if (document.getElementById('otpInput').value === generatedOTP) {
+            document.getElementById('otpStep').classList.add('hidden');
             document.getElementById('mainApp').style.display = 'block';
+            loadNotes();
+        } else {
+            alert("OTP ကုဒ် မှားနေပါသည်။");
         }
-    }
-    checkAuth();
-
-    // --- Category Logic ---
-    const catInput = document.getElementById('catInput');
-    document.getElementById('addCatBtn').onclick = async () => {
-        if (catInput.value) await addDoc(collection(db, "categories"), { name: catInput.value });
-        catInput.value = '';
     };
 
-    onSnapshot(collection(db, "categories"), (snap) => {
-        const display = document.getElementById('categoryDisplay');
-        const select = document.getElementById('catSelect');
-        display.innerHTML = ''; select.innerHTML = '<option value="General">General</option>';
-        snap.forEach(d => {
-            const cat = d.data();
-            const tag = document.createElement('div');
-            tag.style = "background:#bbdefb; padding:5px 10px; border-radius:15px; font-size:12px;";
-            tag.innerHTML = `${cat.name} <b style="cursor:pointer;color:red" data-id="${d.id}">×</b>`;
-            tag.querySelector('b').onclick = () => deleteDoc(doc(db, 'categories', d.id));
-            display.appendChild(tag);
-            select.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
-        });
-    });
-
-    // --- Note Logic ---
-    const addNoteBtn = document.getElementById('addNoteBtn');
-    const updateNoteBtn = document.getElementById('updateNoteBtn');
-
-    addNoteBtn.onclick = async () => {
-        const title = document.getElementById('noteTitle').value;
-        const category = document.getElementById('catSelect').value;
-        const content = document.getElementById('noteContent').value;
+    // Save Note Function
+    document.getElementById('saveNoteBtn').onclick = async () => {
+        const title = document.getElementById('noteTitle').value.trim();
+        const content = document.getElementById('noteContent').value.trim();
+        
         if(title && content) {
-            await addDoc(collection(db, "notes"), { title, category, content, timestamp: Date.now() });
-            clearForm();
+            try {
+                await addDoc(collection(db, "notes"), {
+                    title: title,
+                    content: content,
+                    uid: userUID,
+                    timestamp: Date.now()
+                });
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+            } catch (e) {
+                alert("မှတ်စုသိမ်းမရပါ- Firestore Rules ကို စစ်ပေးပါ။");
+            }
+        } else {
+            alert("အချက်အလက် အပြည့်အစုံ ဖြည့်ပါ။");
         }
     };
 
-    onSnapshot(query(collection(db, "notes"), orderBy("timestamp", "desc")), (snap) => {
-        const list = document.getElementById('notesList');
-        list.innerHTML = '';
-        snap.forEach(d => {
-            const n = d.data();
-            const card = document.createElement('div');
-            card.className = "note-card";
-            card.innerHTML = `
-                <span class="badge">${n.category}</span>
-                <div class="actions">
-                    <span class="edit-btn">✏️</span>
-                    <span class="del-btn" style="color:red">🗑️</span>
-                </div>
-                <h4>${n.title}</h4><p>${n.content}</p>`;
+    // Load Notes Function (အရင်ထည့်ထားတာတွေပါ ပေါ်စေမည့် အပိုင်း)
+    function loadNotes() {
+        // Index error မတက်အောင် orderBy ခေတ္တဖြုတ်ထားသည်
+        const q = query(collection(db, "notes"), where("uid", "==", userUID));
+        
+        onSnapshot(q, (snap) => {
+            const list = document.getElementById('notesList');
+            list.innerHTML = '';
             
-            // Delete function
-            card.querySelector('.del-btn').onclick = () => {
-                if(confirm("ဖျက်မှာလား?")) deleteDoc(doc(db, 'notes', d.id));
-            };
-            
-            // Edit function
-            card.querySelector('.edit-btn').onclick = () => {
-                document.getElementById('editNoteId').value = d.id;
-                document.getElementById('noteTitle').value = n.title;
-                document.getElementById('catSelect').value = n.category;
-                document.getElementById('noteContent').value = n.content;
-                addNoteBtn.style.display = 'none';
-                updateNoteBtn.style.display = 'block';
-                window.scrollTo(0,0);
-            };
-            list.appendChild(card);
-        });
-    });
+            if (snap.empty) {
+                list.innerHTML = '<p style="text-align:center; color:gray; margin-top:20px;">မှတ်စု မရှိသေးပါ။</p>';
+                return;
+            }
 
-    updateNoteBtn.onclick = async () => {
-        const id = document.getElementById('editNoteId').value;
-        await updateDoc(doc(db, "notes", id), {
-            title: document.getElementById('noteTitle').value,
-            category: document.getElementById('catSelect').value,
-            content: document.getElementById('noteContent').value
+            snap.forEach(d => {
+                const n = d.data();
+                const div = document.createElement('div');
+                div.className = 'note-card';
+                div.innerHTML = `<h4>${n.title}</h4><p>${n.content}</p>`;
+                list.appendChild(div);
+            });
+        }, (err) => {
+            console.error(err);
+            document.getElementById('notesList').innerHTML = '<p style="color:red;">Data ဆွဲယူရာတွင် အမှားရှိနေပါသည်။</p>';
         });
-        clearForm();
-    };
-
-    function clearForm() {
-        document.getElementById('noteTitle').value = '';
-        document.getElementById('noteContent').value = '';
-        addNoteBtn.style.display = 'block';
-        updateNoteBtn.style.display = 'none';
     }
 </script>
-
 </body>
 </html>
